@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SIH — Multilingual Campus Assistant (Figma-style Prototype)</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#2563eb; --accent-2:#06b6d4; --success:#16a34a; --danger:#ef4444; --glass:rgba(255,255,255,0.03);
+      --radius:12px; --gap:16px; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:linear-gradient(180deg,#071024 0%, #071a2a 100%); color:#e6eef8; -webkit-font-smoothing:antialiased; padding:28px;}
+    .app{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:260px 1fr;gap:20px}
+    .sidebar{background:var(--card);padding:18px;border-radius:12px;min-height:720px;position:sticky;top:20px}
+    .brand{font-weight:800;font-size:18px;margin-bottom:12px;letter-spacing:.4px}
+    .nav{display:flex;flex-direction:column; gap:8px}
+    .nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:10px;border-radius:8px;text-align:left;cursor:pointer;transition:.2s}
+    .nav button:hover{border-color:rgba(255,255,255,0.06);color:#e8f0ff}
+    .nav button.active{background:linear-gradient(90deg, rgba(37,99,235,0.12), rgba(6,182,212,0.06)); color:#dfeefe; border:1px solid rgba(255,255,255,0.06)}
+    .role-pill{display:flex;gap:8px;margin-top:12px}
+    .role-pill button{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);background:var(--glass);color:var(--muted);cursor:pointer}
+    .role-pill button.active{background:linear-gradient(90deg, rgba(37,99,235,0.15), rgba(6,182,212,0.1)); color:#e6f0ff}
+
+    .main{min-height:720px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px;border-radius:12px; border:1px solid rgba(255,255,255,0.05); box-shadow:0 0 0 1px rgba(255,255,255,0.02) inset}
+
+    /* Landing / Chat */
+    .chat-shell{display:grid;grid-template-columns:1fr 340px;gap:18px}
+    .chat-area{display:flex;flex-direction:column;height:640px}
+    .chat-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
+    .language-select{display:flex;gap:8px;align-items:center}
+    select{background:#071b2b;border-radius:8px;border:1px solid rgba(255,255,255,0.06);color:#dbe8ff;padding:8px}
+    .messages{flex:1;overflow:auto;padding:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:8px}
+    .msg{max-width:78%;padding:10px;border-radius:12px;margin-bottom:10px;line-height:1.35}
+    .msg.user{margin-left:auto;background:linear-gradient(90deg,#0b1220,#0b1630);border:1px solid rgba(255,255,255,0.06)}
+    .msg.bot{background:linear-gradient(90deg,#071a2a,#082233);border:1px solid rgba(255,255,255,0.06)}
+    .meta{font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:10px;align-items:center}
+    .verified{background:#063f3a;color:#b7fff1;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.2px}
+    .confidence{display:inline-flex;align-items:center;gap:8px}
+    .meter{width:90px;height:8px;background:rgba(255,255,255,0.06);border-radius:8px;overflow:hidden}
+    .meter > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:70%}
+    .chat-input{display:flex;gap:8px;padding-top:10px}
+    .chat-input textarea{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:inherit;resize:none}
+    .btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:white;cursor:pointer;font-weight:600;letter-spacing:.2px}
+    .btn.alt{background:transparent;border:1px solid rgba(255,255,255,0.12)}
+    .icon{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.06);display:inline-flex;align-items:center;justify-content:center}
+
+    /* Teacher timetable */
+    .timetable{display:grid;grid-template-columns:1fr;gap:12px}
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    th,td{padding:12px 10px;text-align:left}
+    thead th{background:rgba(255,255,255,0.06);font-weight:700}
+    tbody tr td{background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06)}
+    tbody tr td:first-child{border-radius:10px 0 0 10px}
+    tbody tr td:last-child{border-radius:0 10px 10px 0}
+    .slot{padding:8px;border-radius:8px}
+    .occupied{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.2);color:#fecaca}
+    .free{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);color:#bff7df}
+
+    /* Modal */
+    .modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px)}
+    .modal.open{display:flex}
+    .modal .box{width:640px;background:var(--card);padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+    /* Admin QA editor */
+    .qa-list{display:grid;gap:10px}
+    .qa{background:rgba(255,255,255,0.04);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.06)}
+    .qa textarea{width:100%;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.12);color:inherit;padding:8px;border-radius:6px}
+    .publish-row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+
+    /* analytics */
+    .kpis{display:flex;gap:12px}
+    .kpi{flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));text-align:center;border:1px solid rgba(255,255,255,0.08)}
+    .bar{height:10px;background:rgba(255,255,255,0.08);border-radius:8px;overflow:hidden}
+    .bar > i{display:block;height:100%;width:60%}
+
+    /* handoff */
+    .escalation{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)}
+
+    /* small screens */
+    @media (max-width:980px){.app{grid-template-columns:1fr} .chat-shell{grid-template-columns:1fr} .sidebar{display:none} body{padding:16px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar card" aria-label="Primary sidebar">
+      <div class="brand">Campus Assistant — Prototype</div>
+      <div class="nav" id="nav" role="tablist" aria-label="Primary sections">
+        <button class="active" data-screen="landing" role="tab" aria-selected="true">Landing / Chat</button>
+        <button data-screen="student" role="tab" aria-selected="false">Student Chat Flow</button>
+        <button data-screen="teacher" role="tab" aria-selected="false">Teacher Portal</button>
+        <button data-screen="admin" role="tab" aria-selected="false">Admin Dashboard</button>
+        <button data-screen="analytics" role="tab" aria-selected="false">Analytics</button>
+        <button data-screen="handoff" role="tab" aria-selected="false">Handoff</button>
+        <button data-screen="settings" role="tab" aria-selected="false">Settings</button>
+      </div>
+      <div style="margin-top:16px">
+        <div style="font-size:13px;color:var(--muted)">Role preview</div>
+        <div class="role-pill">
+          <button id="role-student" class="active">Student</button>
+          <button id="role-teacher">Teacher</button>
+          <button id="role-admin">Admin</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Landing / Chat -->
+      <section class="card chat-shell" id="screen-landing" aria-labelledby="tab-landing">
+        <div class="chat-area">
+          <div class="chat-header">
+            <div>
+              <strong>Campus Chat</strong>
+              <div style="font-size:12px;color:var(--muted)">Multilingual assistant — demo</div>
+            </div>
+            <div class="language-select">
+              <label for="langSelect" style="font-size:12px;color:var(--muted)">Language</label>
+              <select id="langSelect" aria-label="Language select">
+                <option value="hi">Hindi</option>
+                <option value="en" selected>English</option>
+                <option value="mr">Marathi</option>
+              </select>
+              <button class="icon" title="Voice (demo)" aria-label="Voice input (demo)">🎤</button>
+            </div>
+          </div>
+
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="msg bot">
+              <div><strong>CampusBot</strong></div>
+              <div style="margin-top:6px">नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?</div>
+              <div class="meta">
+                <span class="verified">Verified</span>
+                <span class="confidence"><div class="meter"><i style="width:85%"></i></div> High</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input">
+            <textarea id="chatInput" rows="2" placeholder="Type a message... (try: फीस जमा करने की आखिरी तारीख क्या है)"></textarea>
+            <button class="btn" id="sendBtn">Send</button>
+          </div>
+        </div>
+
+        <aside style="width:320px;">
+          <div class="card" style="margin-bottom:12px">
+            <div style="font-weight:700">Quick actions</div>
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">Try these examples</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+              <button class="btn" style="background:var(--accent)" id="q1">Fee deadline (Hindi)</button>
+              <button class="btn" style="background:var(--accent-2)" id="q2">How to pay (EN)</button>
+              <button class="btn alt" id="q3">Follow-up demo</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:700">Answer source</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:8px">This reply comes from <strong>circular #2025-09</strong> (admin verified).</div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Student Chat Flow (Multi-turn) -->
+      <section class="card" id="screen-student" style="display:none">
+        <h3>Student — Multi-turn Context Demo</h3>
+        <div style="display:flex;gap:16px">
+          <div style="flex:1">
+            <div class="messages" id="multiMessages" style="height:420px"></div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input id="followInput" placeholder="Ask follow-up (e.g., How can I pay?)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" />
+              <button class="btn" id="followBtn">Ask</button>
+            </div>
+          </div>
+          <div style="width:320px">
+            <div class="card" style="margin-bottom:12px">
+              <div style="font-weight:700">Context</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:8px">The bot remembers that the user asked about fee deadline and provides payment instructions in the follow-up.</div>
+            </div>
+
+            <div class="card">
+              <div style="font-weight:700">Confidence</div>
+              <div style="margin-top:8px"> 
+                <div class="meter" style="width:100%"><i style="width:60%"></i></div>
+                <div style="font-size:13px;color:var(--muted);margin-top:8px">Medium — shows "Escalate" button when confidence &lt;70%</div>
+                <div style="margin-top:8px"><button class="btn" id="escalateBtn">Escalate</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Teacher Portal -->
+      <section class="card" id="screen-teacher" style="display:none">
+        <h3>Teacher Portal — Timetable Editor</h3>
+        <div class="timetable">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700">Week view — CS Dept</div>
+            <div><button class="btn" id="openAddLecture">Add extra lecture</button></div>
+          </div>
+
+          <table>
+            <thead><tr><th>Day</th><th>9:00-10:00</th><th>10:00-11:00</th><th>11:00-12:00</th></tr></thead>
+            <tbody id="timetableBody">
+              <tr><td>Mon</td><td class="slot occupied">CS101 — Lecture</td><td class="slot free">Free</td><td class="slot occupied">Lab</td></tr>
+              <tr><td>Tue</td><td class="slot free">Free</td><td class="slot occupied">CS202 — Lecture</td><td class="slot free">Free</td></tr>
+              <tr><td>Wed</td><td class="slot occupied">CS101 — Lecture</td><td class="slot free">Free</td><td class="slot free">Free</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Admin Dashboard -->
+      <section class="card" id="screen-admin" style="display:none">
+        <h3>Admin — Upload & Approve Knowledge</h3>
+        <div style="display:flex;gap:12px">
+          <div style="flex:1">
+            <div class="card" style="margin-bottom:12px">
+              <div style="font-weight:700">Upload dataset (demo uses .txt to simulate PDF)</div>
+              <input type="file" id="fileUpload" accept=".txt" />
+              <div style="font-size:13px;color:var(--muted);margin-top:8px">Drop a syllabus/circular text file to simulate extraction.</div>
+            </div>
+
+            <div class="card">
+              <div style="font-weight:700">Auto-generated Q/A (editable)</div>
+              <div class="qa-list" id="qaList"></div>
+            </div>
+          </div>
+
+          <div style="width:320px">
+            <div class="card">
+              <div style="font-weight:700">Publish</div>
+              <div style="margin-top:8px;color:var(--muted)">Toggle approval and publish the QA pairs to make them 'verified'.</div>
+              <div style="margin-top:12px" class="publish-row"><label>Auto-publish after review <input type="checkbox" id="autopub" /></label><button class="btn" id="publishAllBtn">Publish All</button></div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+              <div style="font-weight:700">Ingestion summary</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:8px">Chunks: <strong id="chunks">0</strong> • Candidates: <strong id="cands">0</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics -->
+      <section class="card" id="screen-analytics" style="display:none">
+        <h3>Analytics Dashboard</h3>
+        <div class="kpis" style="margin-top:12px">
+          <div class="kpi"><div style="font-size:12px;color:var(--muted)">Deflection</div><div style="font-size:20px;font-weight:800">45%</div><div class="bar" style="margin-top:8px"><i style="width:45%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div></div>
+          <div class="kpi"><div style="font-size:12px;color:var(--muted)">Avg Response</div><div style="font-size:20px;font-weight:800">8s</div><div class="bar" style="margin-top:8px"><i style="width:30%"></i></div></div>
+          <div class="kpi"><div style="font-size:12px;color:var(--muted)">Languages</div><div style="font-size:20px;font-weight:800">5</div><div class="bar" style="margin-top:8px"><i style="width:65%"></i></div></div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:16px">
+          <div style="flex:1" class="card">
+            <div style="font-weight:700">Languages breakdown</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <div style="flex:1;text-align:center"><div style="font-weight:800">40%</div><div style="font-size:12px;color:var(--muted)">Hindi</div></div>
+              <div style="flex:1;text-align:center"><div style="font-weight:800">35%</div><div style="font-size:12px;color:var(--muted)">English</div></div>
+              <div style="flex:1;text-align:center"><div style="font-weight:800">15%</div><div style="font-size:12px;color:var(--muted)">Marathi</div></div>
+            </div>
+          </div>
+
+          <div style="width:320px" class="card">
+            <div style="font-weight:700">Recent escalations</div>
+            <div style="margin-top:8px" class="escalation"> <div>Roll no L008 - Payment issue</div><div><button class="btn">View</button></div></div>
+            <div style="margin-top:8px" class="escalation"> <div>Prof request - Add Extra Lecture</div><div><button class="btn">View</button></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Handoff / Staff -->
+      <section class="card" id="screen-handoff" style="display:none">
+        <h3>Handoff / Staff Panel</h3>
+        <div style="display:grid;grid-template-columns:1fr 360px;gap:12px">
+          <div>
+            <div style="font-weight:700">Open Escalations</div>
+            <div style="margin-top:8px" id="escalationsList">
+              <div class="escalation"><div>Roll no L008 — Payment not reflected</div><div><button class="btn" id="replayBtn">Replay</button></div></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-weight:700">Replay Transcript</div>
+            <div id="transcript" style="margin-top:8px;background:rgba(255,255,255,0.04);padding:12px;border-radius:8px;min-height:160px">Select an escalation to replay</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="card" id="screen-settings" style="display:none">
+        <h3>Settings</h3>
+        <div style="display:flex;gap:12px">
+          <div style="flex:1">
+            <div class="card" style="margin-bottom:12px"><div style="font-weight:700">Role Management</div><div style="margin-top:8px;color:var(--muted)">Add/remove volunteers and assign Admin/Teacher/Reviewer roles.</div></div>
+            <div class="card"><div style="font-weight:700">Data Retention</div><div style="margin-top:8px;color:var(--muted)">Retain logs for <select id="retention"><option>30 days</option><option>90 days</option><option>180 days</option></select></div></div>
+          </div>
+          <div style="width:320px">
+            <div class="card"><div style="font-weight:700">Privacy</div><div style="margin-top:8px;color:var(--muted)">PII redaction: <input type="checkbox" id="pii" checked /> Mask sensitive fields in logs.</div></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal for Add Lecture -->
+  <div class="modal" id="modalAdd" role="dialog" aria-modal="true" aria-labelledby="addLectureTitle"><div class="box">
+    <h3 id="addLectureTitle">Add Extra Lecture</h3>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="modalDay" placeholder="Day (e.g., Fri)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" /><input id="modalSlot" placeholder="Time slot (e.g., 10:00-11:00)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" /></div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="confirmAddBtn">Confirm</button><button id="cancelAddBtn" class="btn alt">Cancel</button></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:8px">If the slot conflicts, a visual animation will show the conflict.</div>
+  </div></div>
+
+  <script>
+    // Utilities
+    const $ = (q,root=document)=>root.querySelector(q);
+    const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+
+    // Screen router
+    $$('#nav button').forEach(btn=>btn.addEventListener('click', e => {
+      $$('#nav button').forEach(b=>b.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      const s = e.currentTarget.dataset.screen; showScreen(s);
+    }));
+
+    function showScreen(id){
+      $$('main section.card').forEach(s=>s.style.display='none');
+      const el = document.getElementById('screen-'+id);
+      if(el) el.style.display='';
+      // Persist current tab
+      localStorage.setItem('sih_current_tab', id);
+    }
+
+    // Restore last tab
+    const lastTab = localStorage.getItem('sih_current_tab');
+    if(lastTab) showScreen(lastTab); else showScreen('landing');
+
+    // Role toggles (visual only)
+    $$('#role-student, #role-teacher, #role-admin').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        $$('#role-student, #role-teacher, #role-admin').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Chat interactions (safe template rendering)
+    const messages = document.getElementById('messages');
+    document.getElementById('sendBtn').addEventListener('click', sendMsg);
+    document.getElementById('chatInput').addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+    });
+
+    function sanitize(str){
+      return str.replace(/[&<>"]{1}/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));
+    }
+
+    function appendMsg(who, text, opts={verified:false,confidence:80}){
+      const wrap = document.createElement('div');
+      wrap.className = 'msg ' + (who==='user'?'user':'bot');
+      const safe = sanitize(text);
+      wrap.innerHTML = `
+        <div>${safe}</div>
+        <div class="meta">${opts.verified?'<span class="verified">Verified</span>':''}
+          <span class="confidence"><div class="meter"><i style="width:${Math.max(0,Math.min(100,opts.confidence||60))}%"></i></div> ${opts.confidence>75?'High':opts.confidence>50?'Medium':'Low'}</span>
+        </div>`;
+      messages.appendChild(wrap);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function botReply(userText){
+      const lang = $('#langSelect').value;
+      const { intent, confidence } = detectIntent(userText, lang);
+      const reply = replyForIntent(intent, lang);
+      const verified = ['deadline','payment','timetable_change','howto_portal'].includes(intent);
+
+      // If user asks timetable actions, guide them and open Teacher tab for demo
+      if(intent==='timetable_change'){
+        setTimeout(()=>showScreen('teacher'), 300);
+      }
+
+      appendMsg('bot', reply, {verified, confidence});
+    }
+
+    // --- Simple intent detection (multilingual keyword rules) ---
+    function detectIntent(txt, lang){
+      const t = (txt||'').toLowerCase();
+      const kws = {
+        deadline: [
+          'deadline','last date','last day','due date','final date',
+          'आखिरी तारीख','अंतिम तारीख','डेडलाइन',
+          'अंतिम दिनांक','डेडलाइन कधी'
+        ],
+        payment: [
+          'how to pay','pay fees','payment','upi','netbanking','fee online','portal',
+          'कैसे भुगतान','भुगतान','पेमेंट','upi','नेट बैंकिंग',
+          'पेमेंट कसे','ऑनलाइन फी'
+        ],
+        timetable_change: [
+          'change timetable','timetable change','reschedule','add lecture','extra lecture','edit timetable',
+          'टाइमटेबल','समय सारणी','समयसारणी','अतिरिक्त लेक्चर','कक्षा जोड़',
+          'टाईमटेबल','अतिरिक्त व्याख्यान','वेळापत्रक'
+        ],
+        greeting: ['hi','hello','namaste','नमस्ते','hola','hey','नमस्कार']
+      };
+
+      const hit = (arr)=>arr.some(k=>t.includes(k));
+      if(hit(kws.deadline)) return {intent:'deadline', confidence:90};
+      if(hit(kws.payment)) return {intent:'payment', confidence:85};
+      if(hit(kws.timetable_change)) return {intent:'timetable_change', confidence:80};
+      if(hit(kws.greeting)) return {intent:'greeting', confidence:75};
+      return {intent:'fallback', confidence:55};
+    }
+
+    function replyForIntent(intent, lang){
+      const L = (en,hi,mr)=> lang==='hi'?hi : lang==='mr'?mr : en;
+      switch(intent){
+        case 'deadline':
+          return L(
+            'Your fee deadline is 30 Sept 2025. You can view it under Finance > Due Dates.',
+            'आपकी फीस जमा करने की अंतिम तारीख 30 सितम्बर 2025 है। यह Finance > Due Dates में भी दिखेगी।',
+            'तुमच्या फीची अंतिम तारीख ३० सप्टेंबर २०२५ आहे. Finance > Due Dates मध्येही दिसेल.'
+          );
+        case 'payment':
+          return L(
+            'You can pay via the Online Portal using UPI, NetBanking, or card. Steps: Login → Fees → Pay → Choose UPI/NetBanking → Confirm. A receipt is emailed instantly.',
+            'आप ऑनलाइन पोर्टल से UPI/NetBanking/कार्ड द्वारा भुगतान कर सकते हैं। चरण: लॉगिन → Fees → Pay → UPI/NetBanking चुनें → Confirm. रसीद तुरंत ई‑मेल होगी।',
+            'तुम्ही ऑनलाइन पोर्टलवरून UPI/NetBanking/कार्डने पेमेंट करू शकता. पावले: Login → Fees → Pay → UPI/NetBanking → Confirm. पावती तत्काळ ई‑मेल होते.'
+          );
+        case 'timetable_change':
+          return L(
+            'Opening the Teacher Portal → pick a free slot and click “Add extra lecture”. I’ll highlight conflicts if any.',
+            'Teacher Portal खोल रहा हूँ → खाली स्लॉट चुनें और “Add extra lecture” पर क्लिक करें। टकराव होने पर मैं हाइलाइट कर दूँगा।',
+            'Teacher Portal उघडत आहे → मोकळा स्लॉट निवडा आणि “Add extra lecture” क्लिक करा. संघर्ष असल्यास मी दाखवेन.'
+          );
+        case 'greeting':
+          return L(
+            'Hi! Ask about fees, timetable, scholarships, or events.',
+            'नमस्ते! फीस, टाइमटेबल, छात्रवृत्ति या कार्यक्रमों के बारे में पूछें।',
+            'नमस्कार! फी, टाइमटेबल, शिष्यवृत्ती किंवा कार्यक्रमांबद्दल विचारा.'
+          );
+        default:
+          return L(
+            "I’m not fully sure. Try rephrasing or open Handoff → a staff member can help.",
+            'मुझे पूरी तरह स्पष्ट नहीं है। कृपया दोबारा पूछें या Handoff खोलें — स्टाफ मदद करेगा।',
+            'मला पूर्ण खात्री नाही. कृपया पुन्हा विचारा किंवा Handoff उघडा — स्टाफ मदत करेल.'
+          );
+      }
+    }
+
+    function sendMsg(){
+      const t = document.getElementById('chatInput');
+      const val = t.value.trim();
+      if(!val) return;
+      appendMsg('user', val);
+      setTimeout(()=>botReply(val), 650);
+      t.value=''; t.focus();
+    }
+
+    // Quick actions
+    $('#q1').addEventListener('click', ()=>{ $('#langSelect').value='hi'; appendPref('lang','hi'); quick('कॉलेज फीस जमा करने की आखिरी तारीख क्या है?'); });
+    $('#q2').addEventListener('click', ()=>{ $('#langSelect').value='en'; appendPref('lang','en'); quick('How to pay fees online?'); });
+    $('#q3').addEventListener('click', openStudentMulti);
+
+    function quick(text){ $('#chatInput').value=text; sendMsg(); }
+
+    // Persist language
+    const savedLang = localStorage.getItem('sih_lang');
+    if(savedLang) $('#langSelect').value = savedLang;
+    $('#langSelect').addEventListener('change', (e)=>appendPref('lang', e.target.value));
+    function appendPref(key,val){ localStorage.setItem('sih_'+key, val); }
+
+    // Student multi-turn demo
+    const multi = document.getElementById('multiMessages');
+    const followInput = document.getElementById('followInput');
+    document.getElementById('followBtn').addEventListener('click', sendFollow);
+
+    function openStudentMulti(){ showScreen('student');
+      multi.innerHTML='';
+      pushMulti('user','कॉलेज फीस जमा करने की आखिरी तारीख क्या है?');
+      setTimeout(()=>pushMulti('bot','आपकी फीस जमा करने की अंतिम तारीख 30 सितंबर 2025 है।',true,88),700);
+    }
+
+    function pushMulti(who, txt, verified=false, conf=75){
+      const m = document.createElement('div');
+      m.className = 'msg ' + (who==='user'?'user':'bot');
+      m.innerHTML = `
+        <div>${sanitize(txt)}</div>
+        <div class="meta">${verified?'<span class="verified">Verified</span>':''}
+          <span class="confidence"><div class="meter"><i style="width:${conf}%"></i></div> ${conf>75?'High':conf>50?'Medium':'Low'}</span>
+        </div>`;
+      multi.appendChild(m); multi.scrollTop = multi.scrollHeight;
+    }
+
+    function sendFollow(){
+      const v = followInput.value.trim(); if(!v) return;
+      pushMulti('user', v);
+      setTimeout(()=>pushMulti('bot','आप ऑनलाइन पोर्टल से UPI/Netbankिंग द्वारा भुगतान कर सकते हैं।',false,60),650);
+      followInput.value='';
+    }
+
+    $('#escalateBtn').addEventListener('click', ()=> alert('Escalation created — staff will review the transcript.'));
+
+    // Teacher modal + conflict detection
+    const modal = document.getElementById('modalAdd');
+    const openAdd = document.getElementById('openAddLecture');
+    const confirmAddBtn = document.getElementById('confirmAddBtn');
+    const cancelAddBtn = document.getElementById('cancelAddBtn');
+
+    openAdd.addEventListener('click', ()=> modal.classList.add('open'));
+    cancelAddBtn.addEventListener('click', ()=> modal.classList.remove('open'));
+
+    confirmAddBtn.addEventListener('click', ()=>{
+      const day = document.getElementById('modalDay').value.trim();
+      const slot = document.getElementById('modalSlot').value.trim();
+      if(!day||!slot){ alert('Fill day and slot'); return; }
+
+      const rows = $$('#timetableBody tr');
+      let conflict=false; let targetTd=null;
+      rows.forEach(tr=>{
+        const dayCell = tr.children[0].innerText.trim().toLowerCase();
+        if(dayCell.startsWith(day.toLowerCase())){
+          for(let i=1;i<tr.children.length;i++){
+            const cell = tr.children[i];
+            if(cell.classList.contains('free')){ targetTd = cell; break; }
+            else { conflict = true; }
+          }
+        }
+      });
+
+      if(conflict && !targetTd){
+        const body = document.getElementById('timetableBody');
+        body.style.transition='transform 0.08s'; body.style.transform='translateX(-6px)';
+        setTimeout(()=>body.style.transform='translateX(6px)',80);
+        setTimeout(()=>body.style.transform='translateX(0px)',160);
+        $$('.occupied').forEach(el=>{ el.style.transition='background 0.2s'; el.style.background='rgba(239,68,68,0.25)'; setTimeout(()=>el.style.background='rgba(239,68,68,0.12)',400); });
+        setTimeout(()=>modal.classList.remove('open'), 800);
+        return;
+      }
+      if(targetTd){
+        targetTd.classList.remove('free'); targetTd.classList.add('occupied'); targetTd.innerText = 'Extra Lecture — Added';
+        alert('Lecture added and students notified (demo)');
+        modal.classList.remove('open');
+      }
+    });
+
+    // Admin ingestion (simulate extraction of Q/A from txt file)
+    document.getElementById('fileUpload').addEventListener('change', handleFile);
+    function handleFile(e){
+      const f=e.target.files[0]; if(!f) return;
+      const reader=new FileReader();
+      reader.onload=function(ev){ const text=ev.target.result; simulateExtraction(text); };
+      reader.readAsText(f);
+    }
+
+    function simulateExtraction(text){
+      const sentences = text.split(/[\.\n]+/).map(s=>s.trim()).filter(Boolean);
+      const qaList = document.getElementById('qaList'); qaList.innerHTML='';
+      document.getElementById('chunks').innerText = sentences.length;
+      document.getElementById('cands').innerText = Math.min(5,sentences.length);
+      for(let i=0;i<Math.min(5,sentences.length);i++){
+        const q = (sentences[i] || '').slice(0,80) + '?';
+        const a = sentences[i+1] || 'Refer to circular.';
+        const div = document.createElement('div');
+        div.className='qa';
+        div.innerHTML = `
+          <div style="font-weight:700">Q:</div>
+          <textarea>${sanitize(q)}</textarea>
+          <div style="font-weight:700;margin-top:8px">A:</div>
+          <textarea>${sanitize(a)}</textarea>
+          <div class="publish-row"><label><input type="checkbox" class="verif" /> Mark verified</label><button class="btn publishBtn">Publish</button></div>`;
+        qaList.appendChild(div);
+      }
+      // delegate clicks
+      qaList.addEventListener('click', (ev)=>{
+        const btn = ev.target.closest('.publishBtn');
+        if(!btn) return;
+        const root = btn.closest('.qa');
+        const cb = root.querySelector('.verif');
+        if(!cb.checked){ alert('Mark verified to publish.'); return; }
+        root.style.opacity=0.65; btn.innerText='Published';
+      }, { once:true });
+    }
+
+    document.getElementById('publishAllBtn').addEventListener('click', ()=>{
+      $$('#qaList .qa').forEach(q=>{
+        const cb = q.querySelector('.verif');
+        if(cb && cb.checked){
+          const btn = q.querySelector('.publishBtn');
+          if(btn){ btn.innerText='Published'; q.style.opacity=0.65; }
+        }
+      });
+      alert('Published verified QAs (demo)');
+    });
+
+    // Handoff replay
+    document.getElementById('replayBtn').addEventListener('click', ()=>{
+      document.getElementById('transcript').innerHTML = '<div><strong>Student:</strong> क्‍या फीस जमा करने की आख़िरी तारीख है?</div><div style="margin-top:6px"><strong>Bot:</strong> 30-Sep-2025 — payment via online portal.</div>';
+      showScreen('handoff');
+    });
+  </script>
+</body>
+</html>
