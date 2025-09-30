@@ -1,601 +1,620 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SIH — Multilingual Campus Assistant (Figma-style Prototype)</title>
-  <style>
-    :root{
-      --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#2563eb; --accent-2:#06b6d4; --success:#16a34a; --danger:#ef4444; --glass:rgba(255,255,255,0.03);
-      --radius:12px; --gap:16px; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-    }
-    *{box-sizing:border-box}
-    body{margin:0; background:linear-gradient(180deg,#071024 0%, #071a2a 100%); color:#e6eef8; -webkit-font-smoothing:antialiased; padding:28px;}
-    .app{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:260px 1fr;gap:20px}
-    .sidebar{background:var(--card);padding:18px;border-radius:12px;min-height:720px;position:sticky;top:20px}
-    .brand{font-weight:800;font-size:18px;margin-bottom:12px;letter-spacing:.4px}
-    .nav{display:flex;flex-direction:column; gap:8px}
-    .nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:10px;border-radius:8px;text-align:left;cursor:pointer;transition:.2s}
-    .nav button:hover{border-color:rgba(255,255,255,0.06);color:#e8f0ff}
-    .nav button.active{background:linear-gradient(90deg, rgba(37,99,235,0.12), rgba(6,182,212,0.06)); color:#dfeefe; border:1px solid rgba(255,255,255,0.06)}
-    .role-pill{display:flex;gap:8px;margin-top:12px}
-    .role-pill button{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);background:var(--glass);color:var(--muted);cursor:pointer}
-    .role-pill button.active{background:linear-gradient(90deg, rgba(37,99,235,0.15), rgba(6,182,212,0.1)); color:#e6f0ff}
-
-    .main{min-height:720px}
-    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px;border-radius:12px; border:1px solid rgba(255,255,255,0.05); box-shadow:0 0 0 1px rgba(255,255,255,0.02) inset}
-
-    /* Landing / Chat */
-    .chat-shell{display:grid;grid-template-columns:1fr 340px;gap:18px}
-    .chat-area{display:flex;flex-direction:column;height:640px}
-    .chat-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
-    .language-select{display:flex;gap:8px;align-items:center}
-    select{background:#071b2b;border-radius:8px;border:1px solid rgba(255,255,255,0.06);color:#dbe8ff;padding:8px}
-    .messages{flex:1;overflow:auto;padding:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:8px}
-    .msg{max-width:78%;padding:10px;border-radius:12px;margin-bottom:10px;line-height:1.35}
-    .msg.user{margin-left:auto;background:linear-gradient(90deg,#0b1220,#0b1630);border:1px solid rgba(255,255,255,0.06)}
-    .msg.bot{background:linear-gradient(90deg,#071a2a,#082233);border:1px solid rgba(255,255,255,0.06)}
-    .meta{font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:10px;align-items:center}
-    .verified{background:#063f3a;color:#b7fff1;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.2px}
-    .confidence{display:inline-flex;align-items:center;gap:8px}
-    .meter{width:90px;height:8px;background:rgba(255,255,255,0.06);border-radius:8px;overflow:hidden}
-    .meter > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:70%}
-    .chat-input{display:flex;gap:8px;padding-top:10px}
-    .chat-input textarea{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:inherit;resize:none}
-    .btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:white;cursor:pointer;font-weight:600;letter-spacing:.2px}
-    .btn.alt{background:transparent;border:1px solid rgba(255,255,255,0.12)}
-    .icon{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.06);display:inline-flex;align-items:center;justify-content:center}
-
-    /* Teacher timetable */
-    .timetable{display:grid;grid-template-columns:1fr;gap:12px}
-    table{width:100%;border-collapse:separate;border-spacing:0 8px}
-    th,td{padding:12px 10px;text-align:left}
-    thead th{background:rgba(255,255,255,0.06);font-weight:700}
-    tbody tr td{background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06)}
-    tbody tr td:first-child{border-radius:10px 0 0 10px}
-    tbody tr td:last-child{border-radius:0 10px 10px 0}
-    .slot{padding:8px;border-radius:8px}
-    .occupied{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.2);color:#fecaca}
-    .free{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);color:#bff7df}
-
-    /* Modal */
-    .modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px)}
-    .modal.open{display:flex}
-    .modal .box{width:640px;background:var(--card);padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-
-    /* Admin QA editor */
-    .qa-list{display:grid;gap:10px}
-    .qa{background:rgba(255,255,255,0.04);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.06)}
-    .qa textarea{width:100%;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.12);color:inherit;padding:8px;border-radius:6px}
-    .publish-row{display:flex;gap:12px;align-items:center;justify-content:space-between}
-
-    /* analytics */
-    .kpis{display:flex;gap:12px}
-    .kpi{flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));text-align:center;border:1px solid rgba(255,255,255,0.08)}
-    .bar{height:10px;background:rgba(255,255,255,0.08);border-radius:8px;overflow:hidden}
-    .bar > i{display:block;height:100%;width:60%}
-
-    /* handoff */
-    .escalation{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)}
-
-    /* small screens */
-    @media (max-width:980px){.app{grid-template-columns:1fr} .chat-shell{grid-template-columns:1fr} .sidebar{display:none} body{padding:16px}}
-  </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SIH — Role-aware Prototype (language-fixed)</title>
+<style>
+:root{
+  --bg:#071024; --card:#0b1220; --muted:#94a3b8; --accent:#2563eb; --accent-2:#06b6d4;
+  --success:#16a34a; --danger:#ef4444; --glass:rgba(255,255,255,0.03);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#071024 0%, #071a2a 100%);color:#e6eef8;padding:20px}
+.app{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:260px 1fr;gap:16px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+.sidebar{background:var(--card);padding:16px;border-radius:12px;min-height:720px;position:sticky;top:20px}
+.brand{font-weight:700;margin-bottom:12px}
+.nav{display:flex;flex-direction:column;gap:8px}
+.nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:10px;border-radius:8px;text-align:left;cursor:pointer}
+.nav button.active{background:linear-gradient(90deg, rgba(37,99,235,0.12), rgba(6,182,212,0.06));color:#dfeefe}
+.small{font-size:13px;color:var(--muted)}
+/* overlay */
+.role-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;z-index:999}
+.role-card{width:780px;background:var(--card);padding:24px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+.roles{display:flex;gap:10px}
+.role-btn{flex:1;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);cursor:pointer;background:transparent;color:#e6f0ff;font-weight:700}
+/* chat */
+.chat-shell{display:grid;grid-template-columns:1fr 320px;gap:14px}
+.chat-area{display:flex;flex-direction:column;height:640px}
+.messages{flex:1;overflow:auto;padding:12px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+.msg{max-width:78%;padding:10px;border-radius:10px;margin-bottom:10px}
+.msg.user{margin-left:auto;background:#081424}
+.msg.bot{background:#061225}
+.chat-input{display:flex;gap:8px;padding-top:10px}
+textarea{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:inherit}
+.btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);cursor:pointer;color:white}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+/* timetable */
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+th,td{padding:10px;text-align:left;white-space:nowrap}
+.slot{padding:8px;border-radius:8px;cursor:pointer;min-width:120px}
+.occupied{background:rgba(239,68,68,0.12)}
+.free{background:rgba(16,185,129,0.08)}
+/* modal */
+.modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:999}
+.modal.open{display:flex}
+.modal .box{width:520px;background:var(--card);padding:16px;border-radius:10px}
+@media(max-width:980px){ .app{grid-template-columns:1fr} .sidebar{display:none} .chat-shell{grid-template-columns:1fr} }
+.quick-grid{display:flex;flex-direction:column;gap:8px}
+.controls-row{display:flex;gap:8px;align-items:center}
+</style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar card" aria-label="Primary sidebar">
-      <div class="brand">Campus Assistant — Prototype</div>
-      <div class="nav" id="nav" role="tablist" aria-label="Primary sections">
-        <button class="active" data-screen="landing" role="tab" aria-selected="true">Landing / Chat</button>
-        <button data-screen="student" role="tab" aria-selected="false">Student Chat Flow</button>
-        <button data-screen="teacher" role="tab" aria-selected="false">Teacher Portal</button>
-        <button data-screen="admin" role="tab" aria-selected="false">Admin Dashboard</button>
-        <button data-screen="analytics" role="tab" aria-selected="false">Analytics</button>
-        <button data-screen="handoff" role="tab" aria-selected="false">Handoff</button>
-        <button data-screen="settings" role="tab" aria-selected="false">Settings</button>
+  <!-- Role overlay -->
+  <div id="roleOverlay" class="role-overlay" role="dialog" aria-modal="true" aria-label="Choose role">
+    <div class="role-card">
+      <h2 style="margin:0 0 6px 0">Choose role</h2>
+      <p class="small" style="margin:0 0 12px 0">Student, Teacher or Admin — choose to see role-specific actions.</p>
+      <div class="roles">
+        <button class="role-btn" data-role="student">Student</button>
+        <button class="role-btn" data-role="teacher">Teacher</button>
+        <button class="role-btn" data-role="admin">Admin</button>
       </div>
+    </div>
+  </div>
+
+  <div class="app" id="appRoot">
+    <aside class="sidebar card">
+      <div class="brand">Campus Assistant — Prototype</div>
+      <div class="nav" id="nav">
+        <button class="nav-btn" data-screen="landing">Landing / Chat</button>
+        <button class="nav-btn" data-screen="student">Student Flow</button>
+        <button class="nav-btn" data-screen="teacher">Teacher Portal</button>
+        <button class="nav-btn" data-screen="admin">Admin Dashboard</button>
+        <button class="nav-btn" data-screen="analytics">Analytics</button>
+        <button class="nav-btn" data-screen="handoff">Handoff</button>
+        <button class="nav-btn" data-screen="settings">Settings</button>
+      </div>
+
       <div style="margin-top:16px">
-        <div style="font-size:13px;color:var(--muted)">Role preview</div>
-        <div class="role-pill">
-          <button id="role-student" class="active">Student</button>
-          <button id="role-teacher">Teacher</button>
-          <button id="role-admin">Admin</button>
-        </div>
+        <div class="small">Current role</div>
+        <div style="margin-top:8px"><div id="currentRole" style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);text-align:center">—</div></div>
+        <div style="margin-top:12px"><button id="changeRole" class="btn ghost">Change role</button></div>
       </div>
     </aside>
 
-    <main class="main">
+    <main>
       <!-- Landing / Chat -->
-      <section class="card chat-shell" id="screen-landing" aria-labelledby="tab-landing">
+      <section id="screen-landing" class="card chat-shell" style="display:none">
         <div class="chat-area">
-          <div class="chat-header">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div><strong>Campus Chat</strong><div class="small">Role-aware quick actions & chat</div></div>
             <div>
-              <strong>Campus Chat</strong>
-              <div style="font-size:12px;color:var(--muted)">Multilingual assistant — demo</div>
-            </div>
-            <div class="language-select">
-              <label for="langSelect" style="font-size:12px;color:var(--muted)">Language</label>
-              <select id="langSelect" aria-label="Language select">
-                <option value="hi">Hindi</option>
-                <option value="en" selected>English</option>
-                <option value="mr">Marathi</option>
-              </select>
-              <button class="icon" title="Voice (demo)" aria-label="Voice input (demo)">🎤</button>
+              <select id="langSelect"><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option></select>
             </div>
           </div>
 
-          <div class="messages" id="messages" aria-live="polite">
-            <div class="msg bot">
-              <div><strong>CampusBot</strong></div>
-              <div style="margin-top:6px">नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?</div>
-              <div class="meta">
-                <span class="verified">Verified</span>
-                <span class="confidence"><div class="meter"><i style="width:85%"></i></div> High</span>
-              </div>
-            </div>
-          </div>
+          <div id="messages" class="messages" aria-live="polite"></div>
 
           <div class="chat-input">
-            <textarea id="chatInput" rows="2" placeholder="Type a message... (try: फीस जमा करने की आखिरी तारीख क्या है)"></textarea>
-            <button class="btn" id="sendBtn">Send</button>
+            <textarea id="chatInput" rows="2" placeholder="Type a message..."></textarea>
+            <button id="sendBtn" class="btn">Send</button>
           </div>
         </div>
 
-        <aside style="width:320px;">
-          <div class="card" style="margin-bottom:12px">
+        <aside style="width:320px">
+          <div class="card">
             <div style="font-weight:700">Quick actions</div>
-            <div style="margin-top:8px;color:var(--muted);font-size:13px">Try these examples</div>
-            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-              <button class="btn" style="background:var(--accent)" id="q1">Fee deadline (Hindi)</button>
-              <button class="btn" style="background:var(--accent-2)" id="q2">How to pay (EN)</button>
-              <button class="btn alt" id="q3">Follow-up demo</button>
-            </div>
+            <div class="small" style="margin-top:6px">Contextual shortcuts for the selected role</div>
+            <div id="quickActions" class="quick-grid" style="margin-top:10px"></div>
           </div>
 
-          <div class="card">
+          <div class="card" style="margin-top:10px">
             <div style="font-weight:700">Answer source</div>
-            <div style="font-size:13px;color:var(--muted);margin-top:8px">This reply comes from <strong>circular #2025-09</strong> (admin verified).</div>
+            <div class="small" style="margin-top:8px">Demo: show "Verified" if admin-approved.</div>
           </div>
         </aside>
       </section>
 
-      <!-- Student Chat Flow (Multi-turn) -->
-      <section class="card" id="screen-student" style="display:none">
-        <h3>Student — Multi-turn Context Demo</h3>
-        <div style="display:flex;gap:16px">
-          <div style="flex:1">
-            <div class="messages" id="multiMessages" style="height:420px"></div>
-            <div style="display:flex;gap:8px;margin-top:8px">
-              <input id="followInput" placeholder="Ask follow-up (e.g., How can I pay?)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" />
-              <button class="btn" id="followBtn">Ask</button>
-            </div>
-          </div>
-          <div style="width:320px">
-            <div class="card" style="margin-bottom:12px">
-              <div style="font-weight:700">Context</div>
-              <div style="font-size:13px;color:var(--muted);margin-top:8px">The bot remembers that the user asked about fee deadline and provides payment instructions in the follow-up.</div>
-            </div>
-
-            <div class="card">
-              <div style="font-weight:700">Confidence</div>
-              <div style="margin-top:8px"> 
-                <div class="meter" style="width:100%"><i style="width:60%"></i></div>
-                <div style="font-size:13px;color:var(--muted);margin-top:8px">Medium — shows "Escalate" button when confidence &lt;70%</div>
-                <div style="margin-top:8px"><button class="btn" id="escalateBtn">Escalate</button></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Teacher Portal -->
-      <section class="card" id="screen-teacher" style="display:none">
-        <h3>Teacher Portal — Timetable Editor</h3>
-        <div class="timetable">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <div style="font-weight:700">Week view — CS Dept</div>
-            <div><button class="btn" id="openAddLecture">Add extra lecture</button></div>
-          </div>
-
-          <table>
-            <thead><tr><th>Day</th><th>9:00-10:00</th><th>10:00-11:00</th><th>11:00-12:00</th></tr></thead>
-            <tbody id="timetableBody">
-              <tr><td>Mon</td><td class="slot occupied">CS101 — Lecture</td><td class="slot free">Free</td><td class="slot occupied">Lab</td></tr>
-              <tr><td>Tue</td><td class="slot free">Free</td><td class="slot occupied">CS202 — Lecture</td><td class="slot free">Free</td></tr>
-              <tr><td>Wed</td><td class="slot occupied">CS101 — Lecture</td><td class="slot free">Free</td><td class="slot free">Free</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Admin Dashboard -->
-      <section class="card" id="screen-admin" style="display:none">
-        <h3>Admin — Upload & Approve Knowledge</h3>
+      <!-- Student Flow -->
+      <section id="screen-student" class="card" style="display:none">
+        <h3>Student Flow & Multi-turn Chat</h3>
         <div style="display:flex;gap:12px">
           <div style="flex:1">
-            <div class="card" style="margin-bottom:12px">
-              <div style="font-weight:700">Upload dataset (demo uses .txt to simulate PDF)</div>
-              <input type="file" id="fileUpload" accept=".txt" />
-              <div style="font-size:13px;color:var(--muted);margin-top:8px">Drop a syllabus/circular text file to simulate extraction.</div>
+            <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px">
+              <svg width="100%" height="120" viewBox="0 0 900 120" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="20" rx="8" width="200" height="48" fill="#071a2a"/><text x="112" y="52" fill="#cfe8ff" font-size="14" text-anchor="middle">User Query</text></svg>
             </div>
-
-            <div class="card">
-              <div style="font-weight:700">Auto-generated Q/A (editable)</div>
-              <div class="qa-list" id="qaList"></div>
-            </div>
+            <div style="height:12px"></div>
+            <div style="display:flex;gap:8px"><input id="followInput" placeholder="Ask follow-up" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04)" /><button id="followBtn" class="btn">Ask</button></div>
+            <div id="multiMessages" style="margin-top:10px;max-height:220px;overflow:auto"></div>
           </div>
 
           <div style="width:320px">
-            <div class="card">
-              <div style="font-weight:700">Publish</div>
-              <div style="margin-top:8px;color:var(--muted)">Toggle approval and publish the QA pairs to make them 'verified'.</div>
-              <div style="margin-top:12px" class="publish-row"><label>Auto-publish after review <input type="checkbox" id="autopub" /></label><button class="btn" id="publishAllBtn">Publish All</button></div>
-            </div>
+            <div class="card"><div style="font-weight:700">Context</div><div class="small" style="margin-top:8px">Multi-turn context preserved.</div></div>
+            <div class="card" style="margin-top:12px"><div style="font-weight:700">Escalation</div><div style="margin-top:8px"><button id="escalateBtn" class="btn" style="background:#ef4444">Escalate</button></div></div>
+          </div>
+        </div>
+      </section>
 
-            <div class="card" style="margin-top:12px">
-              <div style="font-weight:700">Ingestion summary</div>
-              <div style="font-size:13px;color:var(--muted);margin-top:8px">Chunks: <strong id="chunks">0</strong> • Candidates: <strong id="cands">0</strong></div>
-            </div>
+      <!-- Teacher Portal: FULL WEEK (Mon-Sun) -->
+      <section id="screen-teacher" class="card" style="display:none">
+        <h3>Teacher Portal — Timetable (Mon → Sun)</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="small">Week view</div>
+          <div><button id="addExtraBtn" class="btn">Add extra lecture</button></div>
+        </div>
+        <div style="overflow:auto;margin-top:12px">
+          <table id="timetableTable" style="min-width:980px">
+            <thead id="timetableHead"></thead>
+            <tbody id="timetableBody"></tbody>
+          </table>
+        </div>
+        <div class="small" style="margin-top:8px">Click any timeslot to edit (Teacher role) — changes persist for demo.</div>
+      </section>
+
+      <!-- Admin -->
+      <section id="screen-admin" class="card" style="display:none">
+        <h3>Admin — Upload</h3>
+        <div style="display:flex;gap:12px">
+          <div style="flex:1">
+            <div class="card"><div style="font-weight:700">Upload (.txt)</div><input id="fileUpload" type="file" accept=".txt" /></div>
+            <div id="qaList" style="margin-top:10px"></div>
+          </div>
+          <div style="width:320px">
+            <div class="card"><div style="font-weight:700">Publish</div><div class="small" style="margin-top:8px">Mark verified → Publish</div><div style="margin-top:10px"><button id="publishAllBtn" class="btn">Publish All</button></div></div>
+            <div class="card" style="margin-top:8px"><div class="small">Chunks: <span id="chunks">0</span> • Candidates: <span id="cands">0</span></div></div>
           </div>
         </div>
       </section>
 
       <!-- Analytics -->
-      <section class="card" id="screen-analytics" style="display:none">
-        <h3>Analytics Dashboard</h3>
-        <div class="kpis" style="margin-top:12px">
-          <div class="kpi"><div style="font-size:12px;color:var(--muted)">Deflection</div><div style="font-size:20px;font-weight:800">45%</div><div class="bar" style="margin-top:8px"><i style="width:45%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div></div>
-          <div class="kpi"><div style="font-size:12px;color:var(--muted)">Avg Response</div><div style="font-size:20px;font-weight:800">8s</div><div class="bar" style="margin-top:8px"><i style="width:30%"></i></div></div>
-          <div class="kpi"><div style="font-size:12px;color:var(--muted)">Languages</div><div style="font-size:20px;font-weight:800">5</div><div class="bar" style="margin-top:8px"><i style="width:65%"></i></div></div>
-        </div>
-
-        <div style="display:flex;gap:12px;margin-top:16px">
-          <div style="flex:1" class="card">
-            <div style="font-weight:700">Languages breakdown</div>
-            <div style="display:flex;gap:8px;margin-top:10px">
-              <div style="flex:1;text-align:center"><div style="font-weight:800">40%</div><div style="font-size:12px;color:var(--muted)">Hindi</div></div>
-              <div style="flex:1;text-align:center"><div style="font-weight:800">35%</div><div style="font-size:12px;color:var(--muted)">English</div></div>
-              <div style="flex:1;text-align:center"><div style="font-weight:800">15%</div><div style="font-size:12px;color:var(--muted)">Marathi</div></div>
-            </div>
-          </div>
-
-          <div style="width:320px" class="card">
-            <div style="font-weight:700">Recent escalations</div>
-            <div style="margin-top:8px" class="escalation"> <div>Roll no L008 - Payment issue</div><div><button class="btn">View</button></div></div>
-            <div style="margin-top:8px" class="escalation"> <div>Prof request - Add Extra Lecture</div><div><button class="btn">View</button></div></div>
-          </div>
+      <section id="screen-analytics" class="card" style="display:none">
+        <h3>Analytics</h3>
+        <div style="display:flex;gap:12px">
+          <div class="card" style="flex:1"><strong>Deflection</strong><div style="font-size:20px">45%</div></div>
+          <div class="card" style="flex:1"><strong>Avg response</strong><div style="font-size:20px">8s</div></div>
+          <div class="card" style="flex:1"><strong>Languages</strong><div style="font-size:20px">5</div></div>
         </div>
       </section>
 
-      <!-- Handoff / Staff -->
-      <section class="card" id="screen-handoff" style="display:none">
-        <h3>Handoff / Staff Panel</h3>
-        <div style="display:grid;grid-template-columns:1fr 360px;gap:12px">
-          <div>
-            <div style="font-weight:700">Open Escalations</div>
-            <div style="margin-top:8px" id="escalationsList">
-              <div class="escalation"><div>Roll no L008 — Payment not reflected</div><div><button class="btn" id="replayBtn">Replay</button></div></div>
-            </div>
-          </div>
-          <div>
-            <div style="font-weight:700">Replay Transcript</div>
-            <div id="transcript" style="margin-top:8px;background:rgba(255,255,255,0.04);padding:12px;border-radius:8px;min-height:160px">Select an escalation to replay</div>
-          </div>
+      <!-- Handoff -->
+      <section id="screen-handoff" class="card" style="display:none">
+        <h3>Handoff</h3>
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:12px">
+          <div><div class="card">Open Escalations<div style="margin-top:8px"><button id="replayBtn" class="btn">Replay</button></div></div></div>
+          <div id="transcript" class="card">Select escalation</div>
         </div>
       </section>
 
       <!-- Settings -->
-      <section class="card" id="screen-settings" style="display:none">
+      <section id="screen-settings" class="card" style="display:none">
         <h3>Settings</h3>
-        <div style="display:flex;gap:12px">
-          <div style="flex:1">
-            <div class="card" style="margin-bottom:12px"><div style="font-weight:700">Role Management</div><div style="margin-top:8px;color:var(--muted)">Add/remove volunteers and assign Admin/Teacher/Reviewer roles.</div></div>
-            <div class="card"><div style="font-weight:700">Data Retention</div><div style="margin-top:8px;color:var(--muted)">Retain logs for <select id="retention"><option>30 days</option><option>90 days</option><option>180 days</option></select></div></div>
+        <div class="small" style="margin-top:8px">PII redaction <label style="margin-left:8px"><input id="piiMask" type="checkbox" checked/> Mask</label></div>
+
+        <div style="height:12px"></div>
+        <div style="font-weight:700;margin-bottom:8px">Chat management</div>
+        <div class="controls-row" style="flex-direction:column;gap:8px">
+          <div style="display:flex;gap:8px">
+            <button id="clearCurrent" class="btn ghost">Clear chat (current role)</button>
+            <button id="clearAll" class="btn ghost">Clear all chats</button>
           </div>
-          <div style="width:320px">
-            <div class="card"><div style="font-weight:700">Privacy</div><div style="margin-top:8px;color:var(--muted)">PII redaction: <input type="checkbox" id="pii" checked /> Mask sensitive fields in logs.</div></div>
+          <div style="display:flex;gap:8px">
+            <button id="downloadCurrent" class="btn">Download chat (current role)</button>
+            <button id="downloadAll" class="btn">Download all chats</button>
           </div>
         </div>
       </section>
-
     </main>
   </div>
 
-  <!-- Modal for Add Lecture -->
-  <div class="modal" id="modalAdd" role="dialog" aria-modal="true" aria-labelledby="addLectureTitle"><div class="box">
-    <h3 id="addLectureTitle">Add Extra Lecture</h3>
-    <div style="display:flex;gap:8px;margin-top:8px"><input id="modalDay" placeholder="Day (e.g., Fri)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" /><input id="modalSlot" placeholder="Time slot (e.g., 10:00-11:00)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" /></div>
-    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="confirmAddBtn">Confirm</button><button id="cancelAddBtn" class="btn alt">Cancel</button></div>
-    <div style="font-size:13px;color:var(--muted);margin-top:8px">If the slot conflicts, a visual animation will show the conflict.</div>
-  </div></div>
+  <!-- edit modal -->
+  <div id="editModal" class="modal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3>Edit timeslot</h3>
+      <div style="margin-top:8px"><label>Text</label><input id="editText" style="width:100%;padding:8px;border-radius:8px;margin-top:6px" /></div>
+      <div style="margin-top:8px"><label>Status</label><select id="editStatus" style="width:100%;padding:8px;border-radius:8px;margin-top:6px"><option value="free">Free</option><option value="occupied">Occupied</option></select></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="saveSlot" class="btn">Save</button><button id="cancelSlot" class="btn ghost">Cancel</button></div>
+    </div>
+  </div>
 
-  <script>
-    // Utilities
-    const $ = (q,root=document)=>root.querySelector(q);
-    const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+<script>
+/* ===========================
+   Helpers & Translation function
+   =========================== */
+const $ = (s,r=document) => r.querySelector(s);
+const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+const sanitize = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-    // Screen router
-    $$('#nav button').forEach(btn=>btn.addEventListener('click', e => {
-      $$('#nav button').forEach(b=>b.classList.remove('active'));
-      e.currentTarget.classList.add('active');
-      const s = e.currentTarget.dataset.screen; showScreen(s);
-    }));
+/* central slot labels */
+const slotLabels = ['9:00-10:00','10:00-11:00','11:00-12:00','12:00-1:00','2:00-3:00','3:00-4:00'];
 
-    function showScreen(id){
-      $$('main section.card').forEach(s=>s.style.display='none');
-      const el = document.getElementById('screen-'+id);
-      if(el) el.style.display='';
-      // Persist current tab
-      localStorage.setItem('sih_current_tab', id);
+/* translation helper:
+   tr({en:'', hi:'', mr:''}) OR tr(en,hi,mr)
+   returns string according to langSelect (default en)
+*/
+function tr(a,b,c){
+  let en='', hi='', mr='';
+  if(typeof a === 'object'){ en=a.en||''; hi=a.hi||''; mr=a.mr||''; }
+  else { en = a||''; hi = b||''; mr = c||''; }
+  const sel = ($('#langSelect') && $('#langSelect').value) || localStorage.getItem('sih_lang') || 'en';
+  return sel === 'hi' ? (hi||en) : sel === 'mr' ? (mr||en) : en;
+}
+
+/* permitted screens */
+const allowed = {
+  student: ['landing','student','handoff','settings'],
+  teacher: ['landing','student','teacher','handoff','settings'],
+  admin: ['landing','admin','analytics','settings']
+};
+
+/* ===========================
+   Navigation & overlay logic
+   =========================== */
+$$('.role-btn').forEach(b => b.addEventListener('click', () => {
+  const role = b.dataset.role || 'student';
+  localStorage.setItem('sih_role', role);
+  applyRole(role);
+  $('#roleOverlay').style.display = 'none';
+}));
+$('#changeRole').addEventListener('click', ()=> $('#roleOverlay').style.display = 'flex');
+$$('#nav .nav-btn').forEach(b => b.addEventListener('click', ()=> activateNav(b.dataset.screen)));
+function activateNav(screen){
+  $$('#nav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen===screen));
+  document.querySelectorAll('main section').forEach(s => s.style.display = 'none');
+  const el = document.getElementById('screen-'+screen);
+  if(el) el.style.display = '';
+}
+
+/* ===========================
+   Chat storage and UI
+   =========================== */
+function currentRole(){ return localStorage.getItem('sih_role') || 'student'; }
+
+function loadChat(role){
+  const key = `chat_${role}`;
+  const root = $('#messages');
+  if(root) root.innerHTML = '';
+  let arr = [];
+  const raw = localStorage.getItem(key);
+  if(raw){
+    try{ arr = JSON.parse(raw); } catch(e){ arr=[]; localStorage.removeItem(key); }
+  } else {
+    const greet = role==='teacher' ? tr('Hello Professor — teacher view (demo).','नमस्ते प्रोफ़ेसर — शिक्षक दृश्य (डेमो)।','नमस्कार प्राध्यापक — शिक्षक दृश्य (डेमो)') : role==='admin' ? tr('Welcome Admin — review uploads.','स्वागत है एडमिन — अपलोड समीक्षा करें।','स्वागत आहे अॅडमिन — अपलोड तपासा') : tr('नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?','नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?','नमस्कार! मी कशी मदत करू शकतो?');
+    arr = [{who:'bot', text:greet, ts:Date.now()}];
+    localStorage.setItem(key, JSON.stringify(arr));
+  }
+  if($('#messages')){
+    arr.forEach(m => { const d = document.createElement('div'); d.className = 'msg ' + (m.who==='user'?'user':'bot'); d.innerHTML = `<div>${sanitize(m.text)}</div>`; $('#messages').appendChild(d); });
+    $('#messages').scrollTop = $('#messages').scrollHeight;
+  }
+}
+
+/* append message to role storage and UI */
+function appendToChat(role, who, text){
+  const key = `chat_${role}`;
+  let arr = [];
+  try{ arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch(e){ arr = []; }
+  const entry = {who, text, ts: Date.now()};
+  arr.push(entry);
+  localStorage.setItem(key, JSON.stringify(arr));
+  if(currentRole() === role && $('#messages')){
+    const d = document.createElement('div'); d.className = 'msg ' + (who==='user'?'user':'bot'); d.innerHTML = `<div>${sanitize(text)}</div>`;
+    $('#messages').appendChild(d); $('#messages').scrollTop = $('#messages').scrollHeight;
+  }
+}
+
+/* ===========================
+   Quick actions (with translations)
+   =========================== */
+function renderQuickActions(role){
+  const container = $('#quickActions'); container.innerHTML = '';
+  if(role === 'student'){
+    addQuick(container, tr('Fee deadline','फीस जमा करने की अंतिम तारीख','शुल्क जमा करण्याची अंतिम तारीख'), ()=> appendToChat('student','bot', tr('Your fee deadline is 30 Sept 2025.','आपकी फीस जमा करने की अंतिम तारीख 30 सितम्बर 2025 है।','तुमच्या फीची अंतिम तारीख 30 सप्टेंबर 2025 आहे.')));
+    addQuick(container, tr('How to pay','भुगतान कैसे करें','पेमेंट कसे करावे'), ()=> appendToChat('student','bot', tr('You can pay via the online portal using UPI/NetBanking or card.','आप ऑनलाइन पोर्टल से UPI/NetBanking/कार्ड द्वारा भुगतान कर सकते हैं।','तुम्ही ऑनलाइन पोर्टलद्वारे UPI/NetBanking/कार्डने पेमेंट करू शकता.')));
+    addQuick(container, tr('Follow-up demo','फॉलो-अप डेमो','फॉलो-अप डेमो'), ()=> { activateNav('student'); setTimeout(()=>{ $('#followInput').value= tr('How to pay?','भुगतान कैसे करें?','पेमेंट कसे करावे?'); $('#followBtn').click(); }, 200); });
+    addQuick(container, tr('When is the next lecture','अगला व्याख्यान कब है','पुढचे व्याख्यान कधी आहे'), studentNextLecture);
+    addQuick(container, tr('Exam dates','परीक्षा तिथियाँ','परीक्षा तारीखा'), studentExamDates);
+    addQuick(container, tr('Check attendance','हाज़िरी देखें','हजर तपासा'), studentCheckAttendance);
+    addQuick(container, tr('Issue a book (library)','पुस्तक जारी करें (लाइब्रेरी)','पुस्तक जारी करा (लायब्ररी)'), studentIssueBook);
+  } else if(role === 'teacher'){
+    addQuick(container, tr('When is my next lecture','मेरा अगला व्याख्यान कब है','माझे पुढचे व्याख्यान कधी आहे'), teacherNextLecture);
+    addQuick(container, tr('Reschedule exam','परीक्षा पुनर्निर्धारित करें','परीक्षा पुन्हा ठरवा'), teacherRescheduleExam);
+    addQuick(container, tr('Staff meetings','कर्मचारी बैठकें','स्टाफ मीटिंग्स'), teacherStaffMeetings);
+    addQuick(container, tr('Teacher monthly evaluations','शिक्षक मासिक मूल्यांकन','शिक्षक मासिक मूल्यमापन'), teacherEvaluations);
+    addQuick(container, tr('Open Timetable','टाइमटेबल खोलें','वेळापत्रक उघडा'), ()=> activateNav('teacher'));
+  } else {
+    addQuick(container, tr('Upload circular','परिपत्रक अपलोड करें','परिपत्रक अपलोड करा'), ()=>{ activateNav('admin'); alert(tr('Use Upload area to drop a file (demo).','डेमो: फ़ाइल डालने के लिए Upload क्षेत्र का उपयोग करें।','डेमो: फाईल टाकण्यासाठी Upload विभाग वापरा')); });
+    addQuick(container, tr('View analytics','एनालिटिक्स देखें','एनालिटिक्स पहा'), ()=> activateNav('analytics'));
+    addQuick(container, tr('Review escalations','एस्केलेशनों की समीक्षा करें','एस्कलेशन पहा'), ()=> activateNav('handoff'));
+  }
+}
+function addQuick(container,label,fn){
+  const btn = document.createElement('button'); btn.className='btn ghost'; btn.style.width='100%'; btn.textContent = label;
+  btn.addEventListener('click', fn);
+  container.appendChild(btn);
+}
+
+/* Student quick impls (translated outputs) */
+function studentNextLecture(){
+  const next = findNextLecture();
+  if(next){
+    const text = tr(
+      `Next lecture: ${next.text} — ${next.day} ${next.slot}`,
+      `अगला व्याख्यान: ${next.text} — ${next.day} ${next.slot}`,
+      `${next.text} — ${next.day} ${next.slot}`
+    );
+    appendToChat('student','bot', text);
+  } else {
+    appendToChat('student','bot', tr('No upcoming lecture found (demo).','कोई आगामी व्याख्यान नहीं मिला (डेमो).','कोणतेही आगामी व्याख्यान सापडले नाही (डेमो).'));
+  }
+}
+function studentExamDates(){ appendToChat('student','bot', tr('Upcoming exams: Maths — 05 Oct 2025; CS — 12 Oct 2025.','आगामी परीक्षाएँ: Maths — 05 Oct 2025; CS — 12 Oct 2025.','आगामी परीक्षा: Maths — 05 Oct 2025; CS — 12 Oct 2025.')); }
+function studentCheckAttendance(){ const percent = Math.floor(75 + Math.random()*25); appendToChat('student','bot', tr(`Attendance: ${percent}% (demo).`, `हाज़िरी: ${percent}% (डेमो).`, `हजेरी: ${percent}% (डेमो).`)); }
+function studentIssueBook(){ const book = prompt(tr('Enter book name to issue (demo):','जारी करने के लिए पुस्तक का नाम दर्ज करें (डेमो):','जारी करण्यासाठी पुस्तकाचे नाव प्रविष्ट करा (डेमो):')); if(!book) return; appendToChat('student','user', `Request: Issue book "${book}"`); appendToChat('student','bot', tr(`Book "${book}" issued (demo). Return in 14 days.`, `पुस्तक "${book}" जारी किया गया (डेमो)। 14 दिनों में लौटाएँ।`, `"${book}" पुस्तक जारी (डेमो). 14 दिवसांत परत करा.`)); }
+
+/* Teacher quick impls */
+function teacherNextLecture(){ const next = findNextLecture(); if(next){ const text = tr(`Next lecture: ${next.text} — ${next.day} ${next.slot}`, `अगला व्याख्यान: ${next.text} — ${next.day} ${next.slot}`, `${next.text} — ${next.day} ${next.slot}`); appendToChat('teacher','bot', text); } else appendToChat('teacher','bot', tr('No upcoming lecture found','कोई आगामी व्याख्यान नहीं मिला','कोणतेही आगामी व्याख्यान नाही')); activateNav('teacher'); }
+function teacherRescheduleExam(){ const date = prompt(tr('Enter new exam date (e.g., 20 Oct 2025):','नई परीक्षा तिथि दर्ज करें (उदा., 20 Oct 2025):','नवीन परीक्षा तारीख प्रविष्ट करा (उदा., 20 Oct 2025):')); if(!date) return; appendToChat('teacher','user', `Request: Reschedule exam to ${date}`); appendToChat('teacher','bot', tr(`Exam reschedule request to ${date} recorded (demo).`,`परीक्षा को ${date} पर पुनर्निर्धारित करने का अनुरोध दर्ज किया गया (डेमो)।`,`परीक्षेचे पुर्ननिर्धारण ${date} नोंद केले (डेमो).`)); activateNav('teacher'); }
+function teacherStaffMeetings(){ appendToChat('teacher','bot', tr('Staff meeting scheduled every Monday 4:00 PM (demo).','स्टाफ मीटिंग हर सोमवार 4:00 PM निर्धारित है (डेमो).','स्टाफ मीटिंग प्रत्येक सोमवार 4:00 PM (डेमो).')); activateNav('teacher'); }
+function teacherEvaluations(){ appendToChat('teacher','bot', tr('Monthly teacher evaluations: next on 01 Nov 2025 (demo).','शिक्षक मासिक मूल्यांकन: अगला 01 Nov 2025 (डेमो).','शिक्षक मासिक मूल्यमापन: पुढचे 01 Nov 2025 (डेमो).')); activateNav('teacher'); }
+
+/* find next lecture with slot label */
+function findNextLecture(){
+  let data;
+  try{ data = JSON.parse(localStorage.getItem('sih_timetable')) } catch(e){ data = null; }
+  if(!data) return null;
+  const days = data.map(r => r.day);
+  const weekMap = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date(); const todayName = weekMap[today.getDay()];
+  let start = days.indexOf(todayName); if(start === -1) start = 0;
+  for(let offset=0; offset<days.length; offset++){
+    const idx = (start + offset) % days.length;
+    const row = data[idx];
+    for(let sIndex=0; sIndex < (row.slots || []).length; sIndex++){
+      const s = row.slots[sIndex] || '';
+      if(s && !/free/i.test(s)) return { text: s, day: row.day, slot: slotLabels[sIndex] || `slot ${sIndex+1}`, dayIndex: idx, slotIndex: sIndex };
     }
+  }
+  return null;
+}
 
-    // Restore last tab
-    const lastTab = localStorage.getItem('sih_current_tab');
-    if(lastTab) showScreen(lastTab); else showScreen('landing');
+/* ===========================
+   Apply role & render quick actions
+   =========================== */
+function applyRole(role){
+  $('#currentRole').textContent = (role || 'student').toUpperCase();
+  $$('#nav .nav-btn').forEach(b => { b.style.display = allowed[role].includes(b.dataset.screen) ? 'block' : 'none'; });
+  loadChat(role);
+  renderQuickActions(role);
+  activateNav('landing');
+}
 
-    // Role toggles (visual only)
-    $$('#role-student, #role-teacher, #role-admin').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        $$('#role-student, #role-teacher, #role-admin').forEach(b=>b.classList.remove('active'));
-        btn.classList.add('active');
-      });
-    });
+/* send message (language-aware prefix) */
+$('#sendBtn').addEventListener('click', ()=> {
+  const v = $('#chatInput').value.trim(); if(!v) return;
+  const role = currentRole();
+  appendToChat(role,'user', v);
+  $('#chatInput').value='';
+  setTimeout(()=> {
+    const echoPrefix = tr('Echo (demo):','इको (डेमो):','इको (डेमो):');
+    appendToChat(role,'bot', `${echoPrefix} ${v}`);
+  }, 450);
+});
+$('#chatInput').addEventListener('keydown', (e)=> { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); $('#sendBtn').click(); } });
 
-    // Chat interactions (safe template rendering)
-    const messages = document.getElementById('messages');
-    document.getElementById('sendBtn').addEventListener('click', sendMsg);
-    document.getElementById('chatInput').addEventListener('keydown', (e)=>{
-      if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
-    });
+/* follow-up & escalate */
+$('#followBtn').addEventListener('click', ()=> {
+  const v = $('#followInput').value.trim(); if(!v) return;
+  const area = $('#multiMessages');
+  const u = document.createElement('div'); u.className='msg user'; u.innerText = v; area.appendChild(u); area.scrollTop = area.scrollHeight;
+  $('#followInput').value='';
+  setTimeout(()=> { const r = document.createElement('div'); r.className='msg bot'; r.innerText = tr('Demo reply: You can pay via the online portal.','डेमो उत्तर: आप ऑनलाइन पोर्टल से भुगतान कर सकते हैं।','डेमो उत्तर: आपण ऑनलाइन पोर्टलद्वारे पेमेंट करू शकता.'); area.appendChild(r); area.scrollTop = area.scrollHeight; appendToChat(currentRole(),'bot', tr('Demo reply: You can pay via the online portal.','डेमो उत्तर: आप ऑनलाइन पोर्टल से भुगतान कर सकते हैं।','डेमो उत्तर: आपण ऑनलाइन पोर्टलद्वारे पेमेंट करू शकता.')); }, 600);
+});
+$('#escalateBtn').addEventListener('click', ()=> { appendToChat(currentRole(),'user', tr('Escalation requested (demo)','एस्केलेशन अनुरोध किया गया (डेमो)','एस्कलेशन विनंती करण्यात आली (डेमो)')); alert(tr('Escalation created (demo)','एस्केलेशन बनाया गया (डेमो)','एस्कलेशन तयार (डेमो)')); });
 
-    function sanitize(str){
-      return str.replace(/[&<>"]{1}/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));
+/* ===========================
+   Timetable header + render + edit (slotLabels used centrally)
+   =========================== */
+const defaultTimetable = [
+  {day:'Mon', slots:['CS101 — Lecture','Free','Lab','Free','CS305 — Tutorial','Free']},
+  {day:'Tue', slots:['Free','CS202 — Lecture','Free','Free','Free','Free']},
+  {day:'Wed', slots:['CS101 — Lecture','Free','Free','CS210 — Seminar','Free','Free']},
+  {day:'Thu', slots:['Free','Free','CS220 — Lecture','Free','Free','Free']},
+  {day:'Fri', slots:['CS150 — Lecture','Free','Free','Free','CS310 — Lab','Free']},
+  {day:'Sat', slots:['Free','Free','Free','Free','Free','Free']},
+  {day:'Sun', slots:['Free','Free','Free','Free','Free','Free']}
+];
+
+function ensureTimetable(){
+  let data;
+  try{ data = JSON.parse(localStorage.getItem('sih_timetable')) } catch(e){ data = null; }
+  if(!data){ localStorage.setItem('sih_timetable', JSON.stringify(defaultTimetable)); data = defaultTimetable; }
+  return data;
+}
+
+function buildTimetableHeader(){
+  const head = $('#timetableHead'); head.innerHTML = '';
+  const tr = document.createElement('tr');
+  const thDay = document.createElement('th'); thDay.innerText = tr_text('Day','दिन','दिवस'); tr.appendChild(thDay);
+  slotLabels.forEach(lbl => { const th = document.createElement('th'); th.innerText = lbl; tr.appendChild(th); });
+  head.appendChild(tr);
+}
+
+function tr_text(en,hi,mr){ return ($('#langSelect') && $('#langSelect').value) === 'hi' ? hi : ($('#langSelect') && $('#langSelect').value) === 'mr' ? mr : en; }
+
+function renderTimetable(){
+  const data = ensureTimetable();
+  const tbody = $('#timetableBody'); tbody.innerHTML = '';
+  data.forEach(row => {
+    const tr = document.createElement('tr');
+    const tdDay = document.createElement('td'); tdDay.innerText = row.day; tr.appendChild(tdDay);
+    row.slots = row.slots || [];
+    for(let i=0;i<slotLabels.length;i++){
+      const s = row.slots[i] || 'Free';
+      const td = document.createElement('td'); td.className = 'slot ' + (/(free)/i.test(s)?'free':'occupied');
+      td.dataset.day = row.day; td.dataset.index = i; td.innerText = s;
+      td.addEventListener('click', ()=> onSlotClick(row.day, i));
+      tr.appendChild(td);
     }
+    tbody.appendChild(tr);
+  });
+}
 
-    function appendMsg(who, text, opts={verified:false,confidence:80}){
-      const wrap = document.createElement('div');
-      wrap.className = 'msg ' + (who==='user'?'user':'bot');
-      const safe = sanitize(text);
-      wrap.innerHTML = `
-        <div>${safe}</div>
-        <div class="meta">${opts.verified?'<span class="verified">Verified</span>':''}
-          <span class="confidence"><div class="meter"><i style="width:${Math.max(0,Math.min(100,opts.confidence||60))}%"></i></div> ${opts.confidence>75?'High':opts.confidence>50?'Medium':'Low'}</span>
-        </div>`;
-      messages.appendChild(wrap);
-      messages.scrollTop = messages.scrollHeight;
+/* on slot click -> teacher modal */
+function onSlotClick(day, index){
+  if(currentRole() !== 'teacher'){ alert(tr('Only Teacher can edit timetable. Switch to Teacher role.','केवल शिक्षक टाइमटेबल संपादित कर सकते हैं। शिक्षक भूमिका चुनें।','फक्त शिक्षक वेळापत्रक संपादित करू शकतात. शिक्षक भूमिका निवडा.')); return; }
+  const data = ensureTimetable();
+  const row = data.find(r=>r.day===day);
+  const cur = (row && row.slots[index]) ? row.slots[index] : 'Free';
+  $('#editText').value = cur;
+  $('#editStatus').value = /free/i.test(cur) ? 'free' : 'occupied';
+  $('#editModal').classList.add('open');
+  $('#editModal').dataset.day = day; $('#editModal').dataset.index = index;
+}
+$('#saveSlot').addEventListener('click', ()=>{
+  const day = $('#editModal').dataset.day; const idx = parseInt($('#editModal').dataset.index,10);
+  let data = ensureTimetable();
+  const row = data.find(r=>r.day===day);
+  if(row){
+    const newText = $('#editText').value.trim() || ($('#editStatus').value === 'free' ? 'Free' : 'Occupied');
+    row.slots[idx] = newText;
+    localStorage.setItem('sih_timetable', JSON.stringify(data));
+    renderTimetable();
+    appendToChat('teacher','bot', tr(`Saved slot on ${day} ${slotLabels[idx]}` , `सहेजा गया स्लॉट ${day} ${slotLabels[idx]}`, `${day} ${slotLabels[idx]} वर स्लॉट जतन केले`));
+  }
+  $('#editModal').classList.remove('open');
+});
+$('#cancelSlot').addEventListener('click', ()=> $('#editModal').classList.remove('open'));
+
+/* Add extra lecture: ask day + exact slot; check conflict; language-aware confirm */
+$('#addExtraBtn').addEventListener('click', ()=>{
+  if(currentRole() !== 'teacher'){ alert(tr('Switch to Teacher to add lectures','लेक्चर जोड़ने के लिए शिक्षक पर स्विच करें','लेक्चर जोडण्यासाठी शिक्षक म्हणून स्विच करा')); return; }
+  const day = prompt(tr('Enter day (Mon/Tue/Wed/Thu/Fri/Sat/Sun):','दिन दर्ज करें (Mon/Tue/...):','दिन प्रविष्ट करा (Mon/Tue/...):')); if(!day) return;
+  const slotPrompt = tr('Choose slot by number or label:\n','संख्या या लेबल द्वारा स्लॉट चुनें:\n','क्रमांक किंवा लेबलने स्लॉट निवडा:\n') + slotLabels.map((s,i)=>`${i+1}. ${s}`).join('\n');
+  let slotChoice = prompt(slotPrompt); if(!slotChoice) return;
+  let slotIndex = -1;
+  const num = parseInt(slotChoice,10);
+  if(!isNaN(num) && num>=1 && num<=slotLabels.length) slotIndex = num-1;
+  else {
+    const cleaned = slotChoice.trim().toLowerCase();
+    slotIndex = slotLabels.findIndex(s => s.toLowerCase() === cleaned);
+    if(slotIndex === -1) slotIndex = slotLabels.findIndex(s => s.toLowerCase().includes(cleaned));
+  }
+  if(slotIndex === -1){ alert(tr('Could not parse slot — try again','स्लॉट पार्स नहीं हो पाया — पुनः प्रयास करें','स्लॉट ओळखता आला नाही — पुन्हा प्रयत्न करा')); return; }
+  const lecture = prompt(tr('Enter lecture text (e.g., CS301 — Extra Lecture):','लेक्चर विवरण दर्ज करें (उदा., CS301 — Extra Lecture):','व्याख्यान मजकूर प्रविष्ट करा (उदा., CS301 — Extra Lecture):')) || tr('Extra Lecture','अतिरिक्त व्याख्यान','अतिरिक्त व्याख्यान');
+  let data = ensureTimetable();
+  const row = data.find(r => r.day.toLowerCase().startsWith(day.toLowerCase()));
+  if(!row){ alert(tr('Day not found in timetable','टाइमटेबल में दिन नहीं मिला','वेळापत्रकात दिवस आढळला नाही')); return; }
+  const existing = row.slots[slotIndex];
+  if(existing && !/free/i.test(existing)){
+    const confirmMsg = tr(`Conflict: ${row.day} ${slotLabels[slotIndex]} is occupied (${existing}). Override?`,
+                          `संघर्ष: ${row.day} ${slotLabels[slotIndex]} पहले से भरा है (${existing})। ओवरराइड करें?`,
+                          `संघर्ष: ${row.day} ${slotLabels[slotIndex]} आधीच व्यापलेले आहे (${existing}). ओवरराइड करायचे का?`);
+    if(confirm(confirmMsg)){
+      row.slots[slotIndex] = lecture;
+      localStorage.setItem('sih_timetable', JSON.stringify(data));
+      renderTimetable();
+      appendToChat('teacher','bot', tr(`Lecture "${lecture}" scheduled on ${row.day} ${slotLabels[slotIndex]} (overrode).`,
+                                     `लेक्चर "${lecture}" ${row.day} ${slotLabels[slotIndex]} पर निर्धारित किया गया (ओवरराइड)।`,
+                                     `"${lecture}" व्याख्यान ${row.day} ${slotLabels[slotIndex]} वर शेड्यूल केले (ओवरराइड).`));
+    } else {
+      alert(tr('Operation cancelled.','ऑपरेशन रद्द हुआ।','ऑपरेशन रद्द केले.'));
     }
+    return;
+  }
+  row.slots[slotIndex] = lecture;
+  localStorage.setItem('sih_timetable', JSON.stringify(data));
+  renderTimetable();
+  appendToChat('teacher','bot', tr(`Lecture "${lecture}" scheduled on ${row.day} ${slotLabels[slotIndex]} (demo).`,
+                                 `लेक्चर "${lecture}" ${row.day} ${slotLabels[slotIndex]} पर निर्धारित किया गया (डेमो)।`,
+                                 `"${lecture}" व्याख्यान ${row.day} ${slotLabels[slotIndex]} वर शेड्यूल केले (डेमो).`));
+});
 
-    function botReply(userText){
-      const lang = $('#langSelect').value;
-      const { intent, confidence } = detectIntent(userText, lang);
-      const reply = replyForIntent(intent, lang);
-      const verified = ['deadline','payment','timetable_change','howto_portal'].includes(intent);
+/* ===========================
+   Admin ingestion
+   =========================== */
+$('#fileUpload')?.addEventListener('change', function(e){
+  const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = function(ev){ simulateExtraction(ev.target.result); }; r.readAsText(f);
+});
+function simulateExtraction(text){
+  const parts = (text||'').split(/[\.\n]+/).map(s=>s.trim()).filter(Boolean);
+  $('#chunks').textContent = parts.length || 0; $('#cands').textContent = Math.min(5, parts.length||0);
+  const qaList = $('#qaList'); qaList.innerHTML = '';
+  for(let i=0;i<Math.min(5,parts.length);i++){
+    const q = (parts[i]||'').slice(0,120)+'?'; const a = parts[i+1]||'Refer to circular';
+    const d = document.createElement('div'); d.className='card'; d.style.marginBottom='8px';
+    d.innerHTML = `<div style="font-weight:700">Q</div><textarea style="width:100%;min-height:60px">${sanitize(q)}</textarea><div style="font-weight:700;margin-top:8px">A</div><textarea style="width:100%;min-height:60px">${sanitize(a)}</textarea><div style="margin-top:8px"><label><input type="checkbox" class="verif"> ${tr('Mark verified','मान्य करें','मान्य करा')}</label> <button class="btn publishBtn" style="margin-left:8px">${tr('Publish','प्रकाशित करें','प्रकाशित करा')}</button></div>`;
+    qaList.appendChild(d);
+  }
+  qaList.querySelectorAll('.publishBtn').forEach(btn => btn.addEventListener('click', (ev)=> {
+    const cb = btn.closest('.card').querySelector('.verif'); if(!cb || !cb.checked){ alert(tr('Mark verified','मान्य करें','मान्य करा')); return; } btn.innerText=tr('Published','प्रकाशित','प्रकाशित'); btn.closest('.card').style.opacity=0.6;
+  }));
+}
+$('#publishAllBtn').addEventListener('click', ()=> { $$('#qaList .verif').forEach(cb=>{ if(cb.checked){ cb.closest('.card').style.opacity=0.6; cb.closest('.card').querySelector('.publishBtn').innerText=tr('Published','प्रकाशित','प्रकाशित'); } }); alert(tr('Published (demo)','प्रकाशित (डेमो)','प्रकाशित (डेमो)')); });
 
-      // If user asks timetable actions, guide them and open Teacher tab for demo
-      if(intent==='timetable_change'){
-        setTimeout(()=>showScreen('teacher'), 300);
-      }
+/* replay escalate */
+$('#replayBtn').addEventListener('click', ()=> { $('#transcript').innerHTML = `<div><strong>${tr('Student','छात्र','विद्यार्थी')}:</strong> ${tr('When is fee due?','फीस कब देनी है?','फी कब द्यायची आहे?')}</div><div style="margin-top:6px"><strong>${tr('Bot','बॉट','बॉट')}:</strong> 30-Sep-2025</div>`; activateNav('handoff'); });
 
-      appendMsg('bot', reply, {verified, confidence});
-    }
+/* ===========================
+   Chat management: clear & download
+   =========================== */
+function clearChatForRole(role){
+  if(!confirm(tr(`Clear chat history for ${role.toUpperCase()}? This will delete stored logs.`,`क्या आप ${role.toUpperCase()} की चैट हटाना चाहते हैं? इससे लॉग हट जाएंगे।`,`${role.toUpperCase()} ची चॅट हटवायची? याने नोंदी हटतील.`))) return;
+  localStorage.removeItem(`chat_${role}`);
+  if(currentRole() === role) loadChat(role);
+  alert(tr('Cleared.','हटाया गया।','हटवले.'));
+}
+function clearAllChats(){
+  if(!confirm(tr('Clear all chat histories for all roles?','सभी भूमिकाओं के लिए सभी चैट हटाना चाहते हैं?','सर्व भूमिका साठी सर्व चैट हटवायच्या?'))) return;
+  ['student','teacher','admin'].forEach(r => localStorage.removeItem(`chat_${r}`));
+  if($('#messages')) $('#messages').innerHTML = '';
+  alert(tr('All chats cleared.','सभी चैट साफ़ कर दिए गए।','सर्व चॅट हटवल्या गेल्या.'));
+}
+function downloadChatForRole(role){
+  const raw = localStorage.getItem(`chat_${role}`);
+  const arr = raw ? JSON.parse(raw) : [];
+  const csvRows = [['role','who','timestamp','text']];
+  for(const e of arr){
+    const ts = e.ts ? new Date(e.ts).toISOString() : '';
+    const text = (e.text||'').replace(/"/g,'""');
+    csvRows.push([role,e.who,ts,`"${text}"`]);
+  }
+  const content = csvRows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([content], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `${role}_chat_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function downloadAllChats(){
+  const csvRows = [['role','who','timestamp','text']];
+  ['student','teacher','admin'].forEach(role => {
+    const raw = localStorage.getItem(`chat_${role}`); const arr = raw ? JSON.parse(raw) : [];
+    arr.forEach(e => { const ts = e.ts ? new Date(e.ts).toISOString() : ''; const text = (e.text||'').replace(/"/g,'""'); csvRows.push([role,e.who,ts,`"${text}"`]); });
+  });
+  const content = csvRows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([content], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `all_chats_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+$('#clearCurrent').addEventListener('click', ()=> clearChatForRole(currentRole()));
+$('#clearAll').addEventListener('click', clearAllChats);
+$('#downloadCurrent').addEventListener('click', ()=> downloadChatForRole(currentRole()));
+$('#downloadAll').addEventListener('click', downloadAllChats);
 
-    // --- Simple intent detection (multilingual keyword rules) ---
-    function detectIntent(txt, lang){
-      const t = (txt||'').toLowerCase();
-      const kws = {
-        deadline: [
-          'deadline','last date','last day','due date','final date',
-          'आखिरी तारीख','अंतिम तारीख','डेडलाइन',
-          'अंतिम दिनांक','डेडलाइन कधी'
-        ],
-        payment: [
-          'how to pay','pay fees','payment','upi','netbanking','fee online','portal',
-          'कैसे भुगतान','भुगतान','पेमेंट','upi','नेट बैंकिंग',
-          'पेमेंट कसे','ऑनलाइन फी'
-        ],
-        timetable_change: [
-          'change timetable','timetable change','reschedule','add lecture','extra lecture','edit timetable',
-          'टाइमटेबल','समय सारणी','समयसारणी','अतिरिक्त लेक्चर','कक्षा जोड़',
-          'टाईमटेबल','अतिरिक्त व्याख्यान','वेळापत्रक'
-        ],
-        greeting: ['hi','hello','namaste','नमस्ते','hola','hey','नमस्कार']
-      };
+/* ===========================
+   Init
+   =========================== */
+function init(){
+  // build timetable header & render
+  buildTimetableHeader();
+  if(!localStorage.getItem('sih_timetable')) localStorage.setItem('sih_timetable', JSON.stringify(defaultTimetable));
+  renderTimetable();
+  const initialRole = localStorage.getItem('sih_role');
+  if(!initialRole){ $('#roleOverlay').style.display = 'flex'; } else { $('#roleOverlay').style.display = 'none'; applyRole(initialRole); }
+}
+init();
 
-      const hit = (arr)=>arr.some(k=>t.includes(k));
-      if(hit(kws.deadline)) return {intent:'deadline', confidence:90};
-      if(hit(kws.payment)) return {intent:'payment', confidence:85};
-      if(hit(kws.timetable_change)) return {intent:'timetable_change', confidence:80};
-      if(hit(kws.greeting)) return {intent:'greeting', confidence:75};
-      return {intent:'fallback', confidence:55};
-    }
-
-    function replyForIntent(intent, lang){
-      const L = (en,hi,mr)=> lang==='hi'?hi : lang==='mr'?mr : en;
-      switch(intent){
-        case 'deadline':
-          return L(
-            'Your fee deadline is 30 Sept 2025. You can view it under Finance > Due Dates.',
-            'आपकी फीस जमा करने की अंतिम तारीख 30 सितम्बर 2025 है। यह Finance > Due Dates में भी दिखेगी।',
-            'तुमच्या फीची अंतिम तारीख ३० सप्टेंबर २०२५ आहे. Finance > Due Dates मध्येही दिसेल.'
-          );
-        case 'payment':
-          return L(
-            'You can pay via the Online Portal using UPI, NetBanking, or card. Steps: Login → Fees → Pay → Choose UPI/NetBanking → Confirm. A receipt is emailed instantly.',
-            'आप ऑनलाइन पोर्टल से UPI/NetBanking/कार्ड द्वारा भुगतान कर सकते हैं। चरण: लॉगिन → Fees → Pay → UPI/NetBanking चुनें → Confirm. रसीद तुरंत ई‑मेल होगी।',
-            'तुम्ही ऑनलाइन पोर्टलवरून UPI/NetBanking/कार्डने पेमेंट करू शकता. पावले: Login → Fees → Pay → UPI/NetBanking → Confirm. पावती तत्काळ ई‑मेल होते.'
-          );
-        case 'timetable_change':
-          return L(
-            'Opening the Teacher Portal → pick a free slot and click “Add extra lecture”. I’ll highlight conflicts if any.',
-            'Teacher Portal खोल रहा हूँ → खाली स्लॉट चुनें और “Add extra lecture” पर क्लिक करें। टकराव होने पर मैं हाइलाइट कर दूँगा।',
-            'Teacher Portal उघडत आहे → मोकळा स्लॉट निवडा आणि “Add extra lecture” क्लिक करा. संघर्ष असल्यास मी दाखवेन.'
-          );
-        case 'greeting':
-          return L(
-            'Hi! Ask about fees, timetable, scholarships, or events.',
-            'नमस्ते! फीस, टाइमटेबल, छात्रवृत्ति या कार्यक्रमों के बारे में पूछें।',
-            'नमस्कार! फी, टाइमटेबल, शिष्यवृत्ती किंवा कार्यक्रमांबद्दल विचारा.'
-          );
-        default:
-          return L(
-            "I’m not fully sure. Try rephrasing or open Handoff → a staff member can help.",
-            'मुझे पूरी तरह स्पष्ट नहीं है। कृपया दोबारा पूछें या Handoff खोलें — स्टाफ मदद करेगा।',
-            'मला पूर्ण खात्री नाही. कृपया पुन्हा विचारा किंवा Handoff उघडा — स्टाफ मदत करेल.'
-          );
-      }
-    }
-
-    function sendMsg(){
-      const t = document.getElementById('chatInput');
-      const val = t.value.trim();
-      if(!val) return;
-      appendMsg('user', val);
-      setTimeout(()=>botReply(val), 650);
-      t.value=''; t.focus();
-    }
-
-    // Quick actions
-    $('#q1').addEventListener('click', ()=>{ $('#langSelect').value='hi'; appendPref('lang','hi'); quick('कॉलेज फीस जमा करने की आखिरी तारीख क्या है?'); });
-    $('#q2').addEventListener('click', ()=>{ $('#langSelect').value='en'; appendPref('lang','en'); quick('How to pay fees online?'); });
-    $('#q3').addEventListener('click', openStudentMulti);
-
-    function quick(text){ $('#chatInput').value=text; sendMsg(); }
-
-    // Persist language
-    const savedLang = localStorage.getItem('sih_lang');
-    if(savedLang) $('#langSelect').value = savedLang;
-    $('#langSelect').addEventListener('change', (e)=>appendPref('lang', e.target.value));
-    function appendPref(key,val){ localStorage.setItem('sih_'+key, val); }
-
-    // Student multi-turn demo
-    const multi = document.getElementById('multiMessages');
-    const followInput = document.getElementById('followInput');
-    document.getElementById('followBtn').addEventListener('click', sendFollow);
-
-    function openStudentMulti(){ showScreen('student');
-      multi.innerHTML='';
-      pushMulti('user','कॉलेज फीस जमा करने की आखिरी तारीख क्या है?');
-      setTimeout(()=>pushMulti('bot','आपकी फीस जमा करने की अंतिम तारीख 30 सितंबर 2025 है।',true,88),700);
-    }
-
-    function pushMulti(who, txt, verified=false, conf=75){
-      const m = document.createElement('div');
-      m.className = 'msg ' + (who==='user'?'user':'bot');
-      m.innerHTML = `
-        <div>${sanitize(txt)}</div>
-        <div class="meta">${verified?'<span class="verified">Verified</span>':''}
-          <span class="confidence"><div class="meter"><i style="width:${conf}%"></i></div> ${conf>75?'High':conf>50?'Medium':'Low'}</span>
-        </div>`;
-      multi.appendChild(m); multi.scrollTop = multi.scrollHeight;
-    }
-
-    function sendFollow(){
-      const v = followInput.value.trim(); if(!v) return;
-      pushMulti('user', v);
-      setTimeout(()=>pushMulti('bot','आप ऑनलाइन पोर्टल से UPI/Netbankिंग द्वारा भुगतान कर सकते हैं।',false,60),650);
-      followInput.value='';
-    }
-
-    $('#escalateBtn').addEventListener('click', ()=> alert('Escalation created — staff will review the transcript.'));
-
-    // Teacher modal + conflict detection
-    const modal = document.getElementById('modalAdd');
-    const openAdd = document.getElementById('openAddLecture');
-    const confirmAddBtn = document.getElementById('confirmAddBtn');
-    const cancelAddBtn = document.getElementById('cancelAddBtn');
-
-    openAdd.addEventListener('click', ()=> modal.classList.add('open'));
-    cancelAddBtn.addEventListener('click', ()=> modal.classList.remove('open'));
-
-    confirmAddBtn.addEventListener('click', ()=>{
-      const day = document.getElementById('modalDay').value.trim();
-      const slot = document.getElementById('modalSlot').value.trim();
-      if(!day||!slot){ alert('Fill day and slot'); return; }
-
-      const rows = $$('#timetableBody tr');
-      let conflict=false; let targetTd=null;
-      rows.forEach(tr=>{
-        const dayCell = tr.children[0].innerText.trim().toLowerCase();
-        if(dayCell.startsWith(day.toLowerCase())){
-          for(let i=1;i<tr.children.length;i++){
-            const cell = tr.children[i];
-            if(cell.classList.contains('free')){ targetTd = cell; break; }
-            else { conflict = true; }
-          }
-        }
-      });
-
-      if(conflict && !targetTd){
-        const body = document.getElementById('timetableBody');
-        body.style.transition='transform 0.08s'; body.style.transform='translateX(-6px)';
-        setTimeout(()=>body.style.transform='translateX(6px)',80);
-        setTimeout(()=>body.style.transform='translateX(0px)',160);
-        $$('.occupied').forEach(el=>{ el.style.transition='background 0.2s'; el.style.background='rgba(239,68,68,0.25)'; setTimeout(()=>el.style.background='rgba(239,68,68,0.12)',400); });
-        setTimeout(()=>modal.classList.remove('open'), 800);
-        return;
-      }
-      if(targetTd){
-        targetTd.classList.remove('free'); targetTd.classList.add('occupied'); targetTd.innerText = 'Extra Lecture — Added';
-        alert('Lecture added and students notified (demo)');
-        modal.classList.remove('open');
-      }
-    });
-
-    // Admin ingestion (simulate extraction of Q/A from txt file)
-    document.getElementById('fileUpload').addEventListener('change', handleFile);
-    function handleFile(e){
-      const f=e.target.files[0]; if(!f) return;
-      const reader=new FileReader();
-      reader.onload=function(ev){ const text=ev.target.result; simulateExtraction(text); };
-      reader.readAsText(f);
-    }
-
-    function simulateExtraction(text){
-      const sentences = text.split(/[\.\n]+/).map(s=>s.trim()).filter(Boolean);
-      const qaList = document.getElementById('qaList'); qaList.innerHTML='';
-      document.getElementById('chunks').innerText = sentences.length;
-      document.getElementById('cands').innerText = Math.min(5,sentences.length);
-      for(let i=0;i<Math.min(5,sentences.length);i++){
-        const q = (sentences[i] || '').slice(0,80) + '?';
-        const a = sentences[i+1] || 'Refer to circular.';
-        const div = document.createElement('div');
-        div.className='qa';
-        div.innerHTML = `
-          <div style="font-weight:700">Q:</div>
-          <textarea>${sanitize(q)}</textarea>
-          <div style="font-weight:700;margin-top:8px">A:</div>
-          <textarea>${sanitize(a)}</textarea>
-          <div class="publish-row"><label><input type="checkbox" class="verif" /> Mark verified</label><button class="btn publishBtn">Publish</button></div>`;
-        qaList.appendChild(div);
-      }
-      // delegate clicks
-      qaList.addEventListener('click', (ev)=>{
-        const btn = ev.target.closest('.publishBtn');
-        if(!btn) return;
-        const root = btn.closest('.qa');
-        const cb = root.querySelector('.verif');
-        if(!cb.checked){ alert('Mark verified to publish.'); return; }
-        root.style.opacity=0.65; btn.innerText='Published';
-      }, { once:true });
-    }
-
-    document.getElementById('publishAllBtn').addEventListener('click', ()=>{
-      $$('#qaList .qa').forEach(q=>{
-        const cb = q.querySelector('.verif');
-        if(cb && cb.checked){
-          const btn = q.querySelector('.publishBtn');
-          if(btn){ btn.innerText='Published'; q.style.opacity=0.65; }
-        }
-      });
-      alert('Published verified QAs (demo)');
-    });
-
-    // Handoff replay
-    document.getElementById('replayBtn').addEventListener('click', ()=>{
-      document.getElementById('transcript').innerHTML = '<div><strong>Student:</strong> क्‍या फीस जमा करने की आख़िरी तारीख है?</div><div style="margin-top:6px"><strong>Bot:</strong> 30-Sep-2025 — payment via online portal.</div>';
-      showScreen('handoff');
-    });
-  </script>
+</script>
 </body>
 </html>
